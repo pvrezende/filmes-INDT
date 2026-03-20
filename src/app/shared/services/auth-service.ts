@@ -6,58 +6,109 @@ import { Router } from '@angular/router';
   providedIn: 'root',
 })
 export class AuthService {
-  
-  private users: User[] = [
-    { name: 'Patolino', username: '@patolino', password: '123' }
-  ]
+
   private router = inject(Router);
 
-  currentUser = signal<User | null>(this.intilizedUser());
+  private users: User[] = [
+    { name: 'Patolino', username: '@patolino', password: '123' }
+  ];
+
+  // 🔥 Estado do usuário
+  currentUser = signal<User | null>(this.initializedUser());
+
+  // 🔥 Estado de autenticação
   authenticated = signal<boolean>(!!this.currentUser());
 
-  intilizedUser(): User | null {
+  private initializedUser(): User | null {
     const storedUser = localStorage.getItem('currentUser');
     return storedUser ? JSON.parse(storedUser) : null;
   }
-  
+
+  // 👤 Usuário atual
+  getUser(): User | null {
+    return this.currentUser();
+  }
+
+  // 🔐 Auth
+  isAuthenticated(): boolean {
+    return this.authenticated();
+  }
+
+  // ✅ Registro
   register(user: User): boolean {
-    if (this.users.find((userCadastrado) => userCadastrado.username === user.username)) {
-      return false;
-    }
+    const userExists = this.users.find(
+      (u) => u.username === user.username
+    );
+
+    if (userExists) return false;
 
     this.users.push(user);
     return true;
-
   }
 
-
+  // ✅ Login
   login(username: string, password: string): boolean {
-    // Verifica se o usuário existe na lista de usuários
-    // descomente a linha abaixo para buscar o usuário
-    // const user = this.users.find((user) => user.username === username && user.password === password);
+    const user = this.users.find(
+      (u) => u.username === username && u.password === password
+    );
 
-    // Se o usuário for encontrado, atualize o estado do serviço
     if (user) {
-      // este código atualiza o estado do serviço para refletir o usuário autenticado
-      //descomente as linhas abaixo para isso
-      //this.currentUser.set(user);
-      //localStorage.setItem('currentUser', JSON.stringify(user));
-      //this.authenticated.set(true);
-      // this.router.navigate(['home'])
+      this.currentUser.set(user);
+      this.authenticated.set(true);
+
+      localStorage.setItem('currentUser', JSON.stringify(user));
+
+      this.router.navigate(['home']);
       return true;
     }
 
     return false;
-
   }
 
+  // ✅ Logout
   logout(): void {
-    // este código limpa o estado do serviço para refletir que o usuário não está mais autenticado
-    // descomente as linhas abaixo para isso
-    //this.currentUser.set(null);
-    // this.authenticated.set(false);
-    // localStorage.removeItem('currentUser');
-    // this.router.navigate(['']);
+    this.currentUser.set(null);
+    this.authenticated.set(false);
+
+    localStorage.removeItem('currentUser');
+
+    this.router.navigate(['login']);
+  }
+
+  // ❤️ ===== FAVORITOS =====
+
+  private getFavoritesKey(): string | null {
+    const user = this.currentUser();
+    return user ? `favorites_${user.username}` : null;
+  }
+
+  getFavorites(): any[] {
+    const key = this.getFavoritesKey();
+    if (!key) return [];
+
+    return JSON.parse(localStorage.getItem(key) || '[]');
+  }
+
+  isFavorite(movieId: number): boolean {
+    const favorites = this.getFavorites();
+    return favorites.some((m: any) => m.id === movieId);
+  }
+
+  toggleFavorite(movie: any): void {
+    const key = this.getFavoritesKey();
+    if (!key) return;
+
+    let favorites = this.getFavorites();
+
+    const exists = favorites.find((m: any) => m.id === movie.id);
+
+    if (exists) {
+      favorites = favorites.filter((m: any) => m.id !== movie.id);
+    } else {
+      favorites.push(movie);
+    }
+
+    localStorage.setItem(key, JSON.stringify(favorites));
   }
 
 }

@@ -1,15 +1,17 @@
 import { Component, inject } from '@angular/core';
 import { AuthService } from '../../../shared/services/auth-service';
-import { RouterLink } from '@angular/router';
+import { RouterModule } from '@angular/router';
+import { CommonModule } from '@angular/common';
 
 @Component({
   selector: 'app-navbar',
-  imports: [RouterLink],
+  standalone: true,
+  imports: [CommonModule, RouterModule],
   templateUrl: './navbar.html',
-  styleUrl: './navbar.css',
+  styleUrl: './navbar.css'
 })
 export class Navbar {
 
-  // Injete o AuthService para usar na navbar
-  // authService = inject(AuthService)
+  authService = inject(AuthService);
+
 }

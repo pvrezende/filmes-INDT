@@ -1,0 +1,37 @@
+<div class="container">
+
+  @if (movieResource.isLoading()) {
+    <p>Carregando...</p>
+  }
+
+  @if (movieResource.value(); as movie) {
+
+    <div class="movie-card">
+
+      <img
+        class="movie-image"
+        [src]="'https://image.tmdb.org/t/p/w500' + movie.poster_path"
+      >
+
+      <div class="movie-content">
+
+        <h1 class="movie-title">
+          {{ movie.title }}
+        </h1>
+
+        <p class="movie-description">
+          {{ movie.overview }}
+        </p>
+
+        <div class="movie-info">
+          <span class="rating">⭐ {{ movie.vote_average }}</span>
+          <span class="year">{{ movie.release_date | date:'yyyy' }}</span>
+        </div>
+
+      </div>
+
+    </div>
+
+  }
+
+</div>

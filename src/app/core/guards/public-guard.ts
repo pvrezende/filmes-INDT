@@ -1,20 +1,16 @@
-import { inject } from "@angular/core";
-import { CanActivateFn, Router } from "@angular/router";
-import { AuthService } from "../../shared/services/auth-service";
+import { CanActivateFn, Router } from '@angular/router';
+import { inject } from '@angular/core';
+import { AuthService } from '../../shared/services/auth-service';
 
-export const publicGuard: CanActivateFn = (route, state) => {
+export const publicGuard: CanActivateFn = () => {
 
-    const authService = inject(AuthService);
-    
-    // injet o Router para redirecionar o usuário se ele estiver autenticado
+  const authService = inject(AuthService);
+  const router = inject(Router);
 
+  if (authService.authenticated()) {
+    router.navigate(['home']);
+    return false;
+  }
 
-    // Complete a lógica do guard aqui, por exemplo: chame o método isAuthenticated do AuthService
-    if () {
-        router.navigate(['home'])
-        // Se o usuário estiver autenticado retorne false
-    }
-
-    // Se o usuário não estiver autenticado retorne true
-
-}
+  return true;
+};

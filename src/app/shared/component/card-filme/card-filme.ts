@@ -1,14 +1,30 @@
-import { Component, input } from '@angular/core';
-import { Filme } from '../../models/Filme';
+import { Component, Input, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { Router } from '@angular/router';
+import { AuthService } from '../../services/auth-service';
 
 @Component({
   selector: 'app-card-filme',
+  standalone: true,
   imports: [CommonModule],
   templateUrl: './card-filme.html',
-  styleUrl: './card-filme.css',
 })
 export class CardFilme {
-  // Descomente a linha abaixo para receber o filme como input
-  // movie = input.required<Filme>();
+
+  @Input() movie: any;
+
+  private router = inject(Router);
+  authService = inject(AuthService);
+
+  // 🎬 ir para detalhes
+  goToDetails() {
+    this.router.navigate(['/movie', this.movie.id]);
+  }
+
+  // ❤️ favoritar/desfavoritar
+  toggleFavorite(event: Event) {
+    event.stopPropagation(); // evita abrir detalhes
+    this.authService.toggleFavorite(this.movie);
+  }
+
 }
